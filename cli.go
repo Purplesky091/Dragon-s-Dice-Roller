@@ -20,8 +20,8 @@ func (console *CLI) Run() {
 	var input string
 
 	for {
-		fmt.Println("Type e or exit to quit.")
-		fmt.Print("Enter dice you wish to roll (format: <num>d<num>): ")
+		fmt.Println("Enter dice to roll (e.g. 2d6, d20, 4d4kh2). Type e or exit to quit.")
+		fmt.Print("> ")
 		if scanner.Scan() {
 			input = scanner.Text()
 		}
