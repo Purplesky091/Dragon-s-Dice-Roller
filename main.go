@@ -1,6 +1,7 @@
 package main
 
 import (
+	"dice/diceroller"
 	"fmt"
 	"log/slog"
 	"os"
@@ -10,13 +11,10 @@ import (
 )
 
 const useDiscordBot = true
-const MaxDiscordMsgLength = 2000
-const MaxDisplayableRolls = 30 // how big the dice count can be before I stop showing the rolls
-const RowRollSize int = 5
 
 var opts = &slog.HandlerOptions{Level: slog.LevelInfo}
 var logger = slog.New(slog.NewTextHandler(os.Stdout, opts))
-var diceRenderer *DiceRenderer = NewDiceRenderer()
+var diceRenderer *diceroller.DiceRenderer = diceroller.NewDiceRenderer()
 
 var rollOptions = []*discordgo.ApplicationCommandOption{
 	{
@@ -56,7 +54,7 @@ func handleRoll(session *discordgo.Session, interactionEvent *discordgo.Interact
 	options := interactionEvent.ApplicationCommandData().Options
 
 	diceStr := options[0].StringValue()
-	dice, err := NewDice(diceStr)
+	dice, err := diceroller.NewDice(diceStr)
 	if err != nil {
 		respond(session, interactionEvent, fmt.Sprintf("Invalid dice: %s", err))
 		return
