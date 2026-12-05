@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"log/slog"
 	"os"
+	"os/signal"
 	"strings"
 )
 
@@ -14,7 +15,21 @@ type CLI struct{}
 const EXIT_SHORT = "e"
 const EXIT = "exit"
 
+// handles users pressing ctrl + c (just makes output nicer)
+func watchForInterrupt() {
+	stop := make(chan os.Signal, 1)
+	signal.Notify(stop, os.Interrupt)
+	go func() {
+		<-stop
+		fmt.Println("\nExiting dice program")
+		os.Exit(0)
+	}()
+}
+
 func (console *CLI) Run() {
+	watchForInterrupt() // handle ctrl c
+
+	// dice-rolling loop
 	scanner := bufio.NewScanner(os.Stdin)
 	var diceRenderer *diceroller.DiceRenderer = diceroller.NewDiceRenderer()
 	var input string
