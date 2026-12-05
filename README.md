@@ -31,13 +31,22 @@ Then use the slash commands in any channel the bot has joined:
 
 ### Local CLI mode
 
-Set `useDiscordBot = false` in `main.go` and run:
+Pass the `-cli` flag to run locally without Discord (no token needed):
 
 ```sh
-go run .
+go run . -cli
 ```
 
-You'll be prompted to enter dice notation directly in the terminal.
+You'll be prompted to enter dice notation directly in the terminal. This is
+handy for testing changes without connecting to Discord.
+
+### Command-line flags
+
+| Flag   | Default | Description                                              |
+|--------|---------|----------------------------------------------------------|
+| `-cli` | `false` | Run as a local interactive CLI instead of the Discord bot |
+
+Run `go run . -h` to see all available flags.
 
 ## Dice notation
 
