@@ -20,7 +20,7 @@ jobs:
       - name: Check formatting
         run: |
           unformatted=$(gofmt -l .)
-          if [ -n $unformatted ]; then
+          if [ -n "$unformatted" ]; then
             echo "Files that need gofmt"
             echo "$unformatted"
             exit 1
