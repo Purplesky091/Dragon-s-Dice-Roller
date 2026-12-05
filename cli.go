@@ -16,7 +16,7 @@ const EXIT = "exit"
 
 func (console *CLI) Run() {
 	scanner := bufio.NewScanner(os.Stdin)
-	var diceRenderer *diceroller.DiceRenderer = diceroller.NewDiceRenderer(5)
+	var diceRenderer *diceroller.DiceRenderer = diceroller.NewDiceRenderer()
 	var input string
 
 	for {
