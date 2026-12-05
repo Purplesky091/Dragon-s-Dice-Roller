@@ -2,6 +2,7 @@ package main
 
 import (
 	"dice/diceroller"
+	"flag"
 	"fmt"
 	"log/slog"
 	"os"
@@ -10,8 +11,7 @@ import (
 	"github.com/bwmarrin/discordgo"
 )
 
-const useDiscordBot = true
-
+var cliMode = flag.Bool("cli", false, "run as a local interactive cli instead of a discord bot. Useful for local testing.")
 var opts = &slog.HandlerOptions{Level: slog.LevelInfo}
 var logger = slog.New(slog.NewTextHandler(os.Stdout, opts))
 var diceRenderer *diceroller.DiceRenderer = diceroller.NewDiceRenderer()
@@ -76,8 +76,9 @@ func handleRoll(session *discordgo.Session, interactionEvent *discordgo.Interact
 }
 
 func main() {
+	flag.Parse()
 	slog.SetDefault(logger)
-	if !useDiscordBot {
+	if *cliMode {
 		cli := new(CLI)
 		cli.Run()
 		return
