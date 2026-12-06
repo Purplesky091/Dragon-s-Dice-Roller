@@ -59,19 +59,8 @@ func handleRoll(session *discordgo.Session, interactionEvent *discordgo.Interact
 		respond(session, interactionEvent, fmt.Sprintf("Invalid dice: %s", err))
 		return
 	}
-	rollType := "normal"
-	if len(options) > 1 {
-		rollType = options[1].StringValue()
-	}
-
-	var msg string
-
-	switch rollType {
-	default:
-		roll := dice.Roll()
-		msg = diceRenderer.RenderRoll(dice.String(), roll)
-	}
-
+	roll := dice.Roll()
+	msg := diceRenderer.RenderRoll(dice.String(), roll)
 	respond(session, interactionEvent, msg)
 }
 
