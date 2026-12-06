@@ -153,51 +153,37 @@ func getFaceCount(faceCountStr string) (int, error) {
 }
 
 func getPostAction(diceCount int, postActionFlag string, postActionCountStr string) (PostAction, error) {
-	var postAction PostAction = nil
-	var postActionCount int
-
 	if postActionFlag == "" {
 		return nil, nil
 	}
 
-	slog.Info("postActionFlag set", "postActionFlag", postActionFlag)
+	postActionCount := 1
 	if postActionCountStr != "" {
 		postActionCount, _ = strconv.Atoi(postActionCountStr)
-		slog.Info("postActionCount set", "postActionCount", postActionCount)
-	} else {
-		postActionCount = 1
-		slog.Info("No postActionCount set. Defaulting to 1")
 	}
 
-	if postActionCount > diceCount {
-		return nil, fmt.Errorf("Cannot keep/drop %d dice when there are only %d dice. You can only keep/drop %d or less dice", postActionCount, diceCount, diceCount)
-	} else if postActionCount == 0 {
+	isDrop := postActionFlag == "dl" || postActionFlag == "dh"
+	switch {
+	case postActionCount == 0:
 		return nil, fmt.Errorf("Must keep or drop at least one dice.")
+	case postActionCount > diceCount:
+		return nil, fmt.Errorf("Cannot keep/drop %d dice when there are only %d dice. You can only keep/drop %d or less dice", postActionCount, diceCount, diceCount)
+	case postActionCount == diceCount && isDrop:
+		return nil, fmt.Errorf("Cannot drop all dice rolled.")
+	case postActionCount == diceCount:
+		return nil, nil // keeping every die is the same as a normal roll
 	}
 
 	switch postActionFlag {
 	case "kh":
-		if postActionCount == diceCount {
-			return nil, nil
-		}
-		postAction = KeepHighest{keepCount: postActionCount}
+		return KeepHighest{keepCount: postActionCount}, nil
 	case "kl":
-		if postActionCount == diceCount {
-			return nil, nil
-		}
-		postAction = KeepLowest{keepCount: postActionCount}
+		return KeepLowest{keepCount: postActionCount}, nil
 	case "dh":
-		if postActionCount == diceCount {
-			return nil, fmt.Errorf("Cannot drop all die rolled.")
-		}
-		postAction = DropHighest{dropCount: postActionCount}
+		return DropHighest{dropCount: postActionCount}, nil
 	case "dl":
-		if postActionCount == diceCount {
-			return nil, fmt.Errorf("Cannot drop all die rolled.")
-		}
-		postAction = DropLowest{dropCount: postActionCount}
-
+		return DropLowest{dropCount: postActionCount}, nil
 	}
 
-	return postAction, nil
+	return nil, fmt.Errorf("unknown keep/drop modifier %q", postActionFlag)
 }
