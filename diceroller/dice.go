@@ -163,6 +163,8 @@ func getPostAction(diceCount int, postActionFlag string, postActionCountStr stri
 	}
 
 	isDrop := postActionFlag == "dl" || postActionFlag == "dh"
+
+	// error handling
 	switch {
 	case postActionCount == 0:
 		return nil, fmt.Errorf("Must keep or drop at least one dice.")
@@ -174,6 +176,7 @@ func getPostAction(diceCount int, postActionFlag string, postActionCountStr stri
 		return nil, nil // keeping every die is the same as a normal roll
 	}
 
+	// now there's no errors, set postaction.
 	switch postActionFlag {
 	case "kh":
 		return KeepHighest{keepCount: postActionCount}, nil
