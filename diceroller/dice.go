@@ -171,16 +171,30 @@ func getPostAction(diceCount int, postActionFlag string, postActionCountStr stri
 
 	if postActionCount > diceCount {
 		return nil, fmt.Errorf("Cannot keep/drop %d dice when there are only %d dice. You can only keep/drop %d or less dice", postActionCount, diceCount, diceCount)
+	} else if postActionCount == 0 {
+		return nil, fmt.Errorf("Must keep or drop at least one dice.")
 	}
 
 	switch postActionFlag {
 	case "kh":
+		if postActionCount == diceCount {
+			return nil, nil
+		}
 		postAction = KeepHighest{keepCount: postActionCount}
 	case "kl":
+		if postActionCount == diceCount {
+			return nil, nil
+		}
 		postAction = KeepLowest{keepCount: postActionCount}
 	case "dh":
+		if postActionCount == diceCount {
+			return nil, fmt.Errorf("Cannot drop all die rolled.")
+		}
 		postAction = DropHighest{dropCount: postActionCount}
 	case "dl":
+		if postActionCount == diceCount {
+			return nil, fmt.Errorf("Cannot drop all die rolled.")
+		}
 		postAction = DropLowest{dropCount: postActionCount}
 
 	}
