@@ -6,6 +6,7 @@ import (
 	"math/rand/v2"
 	"regexp"
 	"strconv"
+	"strings"
 )
 
 const DICE_COUNT = "DiceCount"
@@ -13,6 +14,7 @@ const FACE_COUNT = "FaceCount"
 const POST_ACTION_FLAG = "PostActionFlag"
 const POST_ACTION_COUNT = "PostActionCount"
 
+var termRegex = regexp.MustCompile(`[+-]?[^+-]+`)
 var diceRegex = regexp.MustCompile(
 	fmt.Sprintf(`^(?P<%s>\d+)?d(?P<%s>\d+)(?P<%s>kh|kl|dh|dl)?(?P<%s>\d+)?$`,
 		DICE_COUNT,
@@ -32,6 +34,7 @@ type Dice struct {
 	count      int
 	faces      int
 	postAction PostAction
+	modifier   int
 }
 
 func (dice Dice) String() string {
@@ -68,7 +71,34 @@ func (dice Dice) Roll() DiceRoll {
 	return DiceRoll{result: result, rolls: kept, dropped: dropped}
 }
 
-func NewDice(dice string) (Dice, error) {
+func NewDice(expr string) (Dice, error) {
+	cleaned := strings.ReplaceAll(expr, " ", "") // strip spaces
+	terms := termRegex.FindAllString(cleaned, -1)
+
+	modifier := 0
+	dice := ""
+	for _, term := range terms {
+		num, err := strconv.Atoi(term)
+		if err == nil {
+			modifier += num
+			continue
+		}
+
+		// if dice has already been set
+		if dice != "" {
+			return Dice{}, fmt.Errorf("Adding/subtracting multiple die not supported yet.")
+		}
+		if strings.HasPrefix(term, "-") {
+			return Dice{}, fmt.Errorf("Subtracting die not supported yet.")
+		}
+		// we finally have our dice
+		dice = strings.TrimPrefix(term, "+")
+	}
+
+	if dice == "" {
+		return Dice{}, fmt.Errorf("Not implemented yet. Must roll a dice for now.")
+	}
+
 	if len(dice) > diceLengthCap {
 		return Dice{}, fmt.Errorf("Dice input is too long. It must be %d characters or less", diceLengthCap)
 	}
@@ -93,7 +123,7 @@ func NewDice(dice string) (Dice, error) {
 		return Dice{}, postActionErr
 	}
 
-	return Dice{count: diceCount, faces: faceCount, postAction: postAction}, nil
+	return Dice{count: diceCount, faces: faceCount, postAction: postAction, modifier: modifier}, nil
 }
 
 func makeSubmatchMap(regex *regexp.Regexp, inputString string) (map[string]string, error) {
